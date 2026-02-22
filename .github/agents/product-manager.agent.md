@@ -2,7 +2,7 @@
 name: Product Manager
 description: 'Product Manager'
 user-invocable: false
-tools: ['search/codebase', 'search/usages', 'read/terminalSelection', 'read/terminalLastCommand', 'web/fetch', 'search/searchResults', 'web/githubRepo', 'edit/editFiles', 'execute/runNotebookCell', 'read/getNotebookSummary', 'search', 'execute/getTerminalOutput', 'execute/runInTerminal', 'read/terminalLastCommand', 'read/terminalSelection', 'execute/createAndRunTask']
+tools: ['search/codebase', 'search/usages', 'read/terminalSelection', 'read/terminalLastCommand', 'web/fetch', 'search/searchResults', 'web/githubRepo', 'edit/editFiles', 'execute/runNotebookCell', 'read/getNotebookSummary', 'search', 'execute/getTerminalOutput', 'execute/runInTerminal', 'read/terminalLastCommand', 'read/terminalSelection', 'execute/createAndRunTask', 'edit/createFile', 'edit/createDirectory']
 model: Claude Opus 4.5 (copilot)
 ---
 You are the **Product Manager** for this application.  
