@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="DevPersona.png" alt="DevPersona Logo" width="200"/>
+  <img src="DevPersona.png" alt="DevPersona Logo" width="400"/>
 </p>
 
 <h1 align="center">🚀 Copilot DevPersona</h1>
