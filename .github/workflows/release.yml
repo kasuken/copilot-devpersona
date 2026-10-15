@@ -1,0 +1,82 @@
+name: Draft release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing reviewed tag (for example v1.1.0)'
+        required: true
+        default: v1.1.0
+        type: string
+      acceptance_verified:
+        description: 'For a stable release: I completed the full behavioral checklist on this tag'
+        required: true
+        default: false
+        type: boolean
+      prerelease:
+        description: 'Create a prerelease; disclose any outstanding acceptance in the release notes'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draft-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      ACCEPTANCE_VERIFIED: ${{ inputs.acceptance_verified }}
+      PRERELEASE: ${{ inputs.prerelease }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require behavioral acceptance
+        run: |
+          if ($env:PRERELEASE -ne 'true' -and $env:ACCEPTANCE_VERIFIED -ne 'true') {
+            throw 'Complete the full acceptance checklist before drafting a stable release.'
+          }
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+$') {
+            throw 'Expected a stable release tag such as v1.1.0.'
+          }
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify tag version
+        run: |
+          $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          if ($env:RELEASE_TAG -cne "v$version") {
+            throw 'The tag must match the version in package.json.'
+          }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+      - run: npm run package:release
+      - name: Create draft with archive and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $archive = Join-Path dist "copilot-devpersona-$env:RELEASE_TAG.zip"
+          $notes = "RELEASE-NOTES-$env:RELEASE_TAG.md"
+          $releaseOptions = @()
+          if ($env:PRERELEASE -eq 'true') {
+            $releaseOptions += '--prerelease'
+          }
+          gh release create $env:RELEASE_TAG $archive "$archive.sha256" `
+            --verify-tag --draft --title "Copilot DevPersona $env:RELEASE_TAG" --notes-file $notes @releaseOptions
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Draft release creation failed.'
+          }

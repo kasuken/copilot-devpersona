@@ -1,0 +1,13 @@
+{
+  "name": "devpersona",
+  "version": "1.1.0",
+  "description": "Seven engineering personas with Standard and Quick development workflows",
+  "author": {
+    "name": "kasuken",
+    "url": "https://github.com/kasuken"
+  },
+  "repository": "https://github.com/kasuken/copilot-devpersona",
+  "license": "MIT",
+  "keywords": ["copilot", "agents", "engineering", "workflow"],
+  "agents": ".github/agents"
+}

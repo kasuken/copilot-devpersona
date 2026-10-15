@@ -2,330 +2,294 @@
   <img src="DevPersona.png" alt="DevPersona Logo" width="400"/>
 </p>
 
-<h1 align="center">🚀 Copilot DevPersona</h1>
+<h1 align="center">Copilot DevPersona</h1>
 
 <p align="center">
-  <strong>Transform GitHub Copilot into a full software development team</strong>
+  <strong>A small engineering team for GitHub Copilot. Just seven Markdown agents.</strong>
 </p>
 
-<p align="center">
-  <a href="#-features">Features</a> •
-  <a href="#-installation">Installation</a> •
-  <a href="#-usage">Usage</a> •
-  <a href="#-agents">Agents</a> •
-  <a href="#-examples">Examples</a> •
-  <a href="#-contributing">Contributing</a>
-</p>
+DevPersona gives GitHub Copilot recognizable roles: Product Manager, Architect, Engineer,
+reviewers, and a diagnostic specialist. Use them individually or let **Feature Builder**
+coordinate a feature from requirements to implementation and review.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/GitHub%20Copilot-Agent%20Mode-blue?style=for-the-badge&logo=github" alt="GitHub Copilot"/>
-</p>
+There is no runtime or orchestrator service to install. Install the **DevPersona agent plugin**
+or copy the agent files into your project, choose a persona, and describe the work.
 
----
+**v1.1.0 is a prerelease.** CLI installation and workflow smoke tests are covered; interactive
+VS Code acceptance is still pending. See [compatibility](#compatibility) before adopting it.
 
-## 🎯 What is DevPersona?
+## What's new in v1.1
 
-**DevPersona** is a collection of specialized GitHub Copilot agents that simulate a complete software development team. Each agent has a distinct role—from Product Manager to Software Engineer—and they work together to transform feature requests into fully implemented, reviewed, and production-ready code.
+- **Standard and Quick workflows:** keep documentation-first delivery, or explicitly request a
+  lighter path for a small change.
+- **Clear ownership:** reviewers report findings; the Engineer implements fixes.
+- **Earlier design feedback:** review risky designs before coding, not after.
+- **Bounded repair loops:** stop and report blockers after two repair-and-recheck cycles per gate.
+- **Explicit per-agent models:** role-specific assignments remain in the agent files.
+- **Standalone specialists:** all seven agents are selectable in the agent picker.
+- **Installable plugin:** one lightweight bundle for Copilot, with a marketplace installation
+  route and the same seven source files.
 
-> **Think of it as having an entire engineering team in your VS Code!**
+See the [changelog](CHANGELOG.md) and [v1.1.0 release notes](RELEASE-NOTES-v1.1.0.md).
 
----
+## Installation
 
-## ✨ Features
+### Requirements
 
-| Feature | Description |
-|---------|-------------|
-| 🎭 **6 Specialized Agents** | Each persona handles a specific part of the development lifecycle |
-| 🔄 **Automated Workflow** | Feature Builder orchestrates the entire process from idea to implementation |
-| 📝 **Documentation First** | Automatically generates PRDs and technical specs |
-| 🔍 **Built-in Reviews** | Implementation and tech spec reviewers catch issues early |
-| 🧩 **Modular Design** | Use individual agents or the full workflow |
-| ⚙️ **Customizable** | Easily adapt agents to your team's needs |
+Use a current version of [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli)
+or [VS Code](https://code.visualstudio.com/) with GitHub Copilot. Sign in and ensure agent chat,
+subagent invocation, and the pinned models are available for your account and organization.
 
----
+### Install the plugin with Copilot CLI
 
-## 📦 Installation
-
-### Prerequisites
-
-- [VS Code](https://code.visualstudio.com/) (version 1.96 or higher)
-- [GitHub Copilot Extension](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot)
-- GitHub Copilot subscription with Agent Mode enabled
-
-### Setup
-
-1. **Clone or copy the agents folder** to your repository:
-
-```bash
-# Clone this repository
-git clone https://github.com/kasuken/copilot-devpersona.git
-
-# Copy the agents to your project
-cp -r copilot-devpersona/.github/agents your-project/.github/
+```powershell
+copilot plugin marketplace add kasuken/copilot-devpersona
+copilot plugin install devpersona@devpersona-marketplace
+copilot plugin list
 ```
 
-2. **Or add as a Git submodule** (recommended for updates):
+Start a new Copilot session and use `/agent` to choose **Feature Builder** or a specialist.
+The CLI also supports selecting a namespaced agent directly:
 
-```bash
-git submodule add https://github.com/kasuken/copilot-devpersona.git .devpersona
-cp -r .devpersona/.github/agents .github/
+```powershell
+copilot --agent devpersona:feature-builder
 ```
 
-3. **Reload VS Code** to activate the agents
+For a reproducible release installation, add the marketplace using
+`kasuken/copilot-devpersona#v1.1.0` instead. A pinned marketplace does not advance to newer
+releases automatically.
 
----
+The direct command `copilot plugin install kasuken/copilot-devpersona` also works, but recent
+CLI versions warn that direct installs are deprecated. The marketplace route above is recommended.
 
-## 🚀 Usage
+### Install the plugin in VS Code
 
-### Quick Start with Feature Builder
+Ensure `chat.plugins.enabled` is enabled. Run **Chat: Install Plugin From Source** from the
+Command Palette and enter `https://github.com/kasuken/copilot-devpersona`.
+Alternatively, add `kasuken/copilot-devpersona` to `chat.plugins.marketplaces`, search
+`@agentPlugins` in the Extensions view, and install **devpersona**.
 
-The **Feature Builder** is the main orchestrator that coordinates all agents. Simply describe your feature and watch the magic happen!
+VS Code can also discover plugins installed by Copilot CLI. Its plugin management interfaces
+can maintain separate inventories; manage a plugin from the interface used to install it.
+These VS Code installation paths follow the current documentation but have not been
+interactively accepted for this prerelease.
 
-1. Open GitHub Copilot Chat in VS Code (`Ctrl+Shift+I` / `Cmd+Shift+I`)
-2. Select **"Feature Builder"** from the agent dropdown (or type `@feature-builder`)
-3. Describe your feature request
+### Copy the agents instead
 
-### Example: Building a User Authentication Feature
+Download and extract an agent ZIP from [GitHub Releases](https://github.com/kasuken/copilot-devpersona/releases),
+or clone this repository. Enable hidden-file display if you cannot see `.github`.
 
-```
-@feature-builder
+Copy the seven `.agent.md` files from the source `.github\agents` directory into your project's
+`.github\agents` directory. Merge the directories: do not replace your entire `.github` folder.
+Keep the [MIT license notice](LICENSE) with redistributed copies.
 
-Build a user authentication system with the following requirements:
-- Email/password login
-- OAuth support for Google and GitHub
-- Password reset functionality
-- Remember me option
-- Session management with JWT tokens
-```
+For Windows PowerShell, run this from your **destination project's root**, setting `$source`
+to the extracted release or cloned repository's agents directory:
 
-**What happens next:**
-
-1. 📋 **Product Manager** creates a detailed PRD with user stories and acceptance criteria
-2. 🏗️ **Architect** designs the technical specification and implementation plan
-3. 👨‍💻 **Software Engineer** implements the feature step by step
-4. 🔍 **Implementation Reviewer** audits the code against the spec
-5. 🔧 **Problem Solver** addresses any identified gaps
-6. 📊 **Tech Spec Reviewer** validates scalability and edge cases
-
----
-
-## 🤖 Agents
-
-### 🎯 Feature Builder (Orchestrator)
-
-The conductor of your development orchestra. It coordinates all other agents to take a feature from concept to completion.
-
-**Invocation:** `@feature-builder`
-
----
-
-### 📋 Product Manager
-
-Transforms user requirements into comprehensive Product Requirement Documents (PRDs).
-
-**Responsibilities:**
-- Create detailed PRDs with user stories
-- Define acceptance criteria
-- Ask clarifying questions when needed
-
-**Output:** `docs/<feature-name>-prd.md`
-
----
-
-### 🏗️ Architect
-
-Translates PRDs into technical designs and implementation guides.
-
-**Responsibilities:**
-- Review PRDs and extract requirements
-- Create step-by-step implementation plans
-- Identify integration points and dependencies
-- Document architectural decisions
-
-**Output:** `docs/<feature-name>-techspec.md`
-
----
-
-### 👨‍💻 Software Engineer
-
-Implements features from technical specifications.
-
-**Responsibilities:**
-- Follow tech specs step by step
-- Write production-ready code
-- Create unit tests
-- Follow project conventions
-
-**Output:** Source code, tests, and supporting artifacts
-
----
-
-### 🔍 Implementation Reviewer
-
-Audits implementations against specifications.
-
-**Responsibilities:**
-- Compare spec vs. implementation
-- Identify gaps, risks, or deviations
-- Provide a compliance matrix
-- Suggest fixes (without implementing)
-
-**Output:** Markdown audit report with findings
-
----
-
-### 🔧 Problem Solver
-
-Analyzes issues and proposes fixes.
-
-**Responsibilities:**
-- Explore and analyze the codebase
-- Identify bugs or inconsistencies
-- Propose actionable fixes
-- Explain reasoning for changes
-
-**Output:** Problem analysis with proposed solutions
-
----
-
-### 📊 Tech Spec Reviewer
-
-Critiques technical designs for scalability and edge cases.
-
-**Focus Areas:**
-- Scalability & Performance
-- Concurrency & Consistency
-- Edge Cases & Race Conditions
-- Resilience & Fault Tolerance
-
-**Output:** Comprehensive spec critique report
-
----
-
-## 📚 Examples
-
-### Example 1: Simple Feature Request
-
-```
-@feature-builder
-
-Add a dark mode toggle to the settings page that:
-- Persists user preference in localStorage
-- Syncs across browser tabs
-- Respects system preferences by default
+```powershell
+$source = 'C:\Downloads\devpersona-release\.github\agents'
+$target = Join-Path (Get-Location) '.github\agents'
+$agents = @(Get-ChildItem -LiteralPath $source -Filter '*.agent.md' -File -ErrorAction Stop)
+if ($agents.Count -ne 7) {
+    throw 'Expected the seven DevPersona agent files. Check the source path.'
+}
+$conflicts = @($agents | Where-Object {
+    Test-Path -LiteralPath (Join-Path $target $_.Name)
+})
+if ($conflicts.Count) {
+    throw "Existing agents would be overwritten: $($conflicts.Name -join ', '). Compare them first."
+}
+New-Item -ItemType Directory -Path $target -Force | Out-Null
+foreach ($agent in $agents) {
+    Copy-Item -LiteralPath $agent.FullName -Destination $target -ErrorAction Stop
+}
 ```
 
-### Example 2: API Development
+On other platforms, the same directory merge can be done in your file manager or editor.
+Open Copilot Chat and choose **Feature Builder** or a specialist from the agent dropdown.
+Reload the VS Code window if the new agents do not appear.
 
-```
-@feature-builder
+### Updating or removing the plugin
 
-Create a RESTful API for managing blog posts:
-- CRUD operations for posts
-- Pagination and filtering
-- Author authentication
-- Rate limiting
-- OpenAPI documentation
+```powershell
+copilot plugin marketplace update devpersona-marketplace
+copilot plugin update devpersona@devpersona-marketplace
 ```
 
-### Example 3: Bug Investigation
+Restart your session after an update. To remove it:
 
-```
-@problem-solver
-
-Users report that the shopping cart sometimes shows items from 
-a previous session after logging out and back in. Investigate 
-the cart persistence logic and propose a fix.
+```powershell
+copilot plugin uninstall devpersona@devpersona-marketplace
 ```
 
-### Example 4: Architecture Review
+In VS Code, use **Extensions: Check for Extension Updates** or manage the plugin from its
+installation interface. Plugin updates may replace cached files; use the manual-copy option
+if you want to maintain your own model or instruction customizations.
 
+### Updating a manual-copy installation
+
+Save or commit your local agent customizations first. Download the desired release, compare
+its seven files with your installed copies, and merge the changes you want. Do not overwrite
+unrelated agents or your entire `.github` directory.
+
+If you use a Git submodule as the source, updating that submodule **does not update copied
+agents**. You must still compare and copy or merge the files into `.github\agents`.
+Use tagged releases when you want a reproducible starting point.
+Choose either plugin installation or local copies in a project, not both, to avoid duplicate
+personas and unexpected precedence.
+
+## Usage
+
+Select an agent with `/agent` in Copilot CLI or the **agent dropdown** in VS Code before entering
+your request. Custom agents are not invoked by typing an `@` chat-participant mention.
+
+### Standard: documentation-first delivery
+
+Standard is Feature Builder's default:
+
+```text
+Product Manager -> Architect -> design review when risk warrants it
+                -> Software Engineer -> Implementation Reviewer -> fixes and recheck
 ```
-@tech-spec-reviewer
 
-Review the attached microservices architecture for our 
-e-commerce platform. Focus on:
-- Service communication patterns
-- Data consistency across services
-- Failure handling and circuit breakers
+The Product Manager saves `docs\<feature-name>-prd.md`; the Architect saves the matching
+`docs\<feature-name>-techspec.md`. Existing relevant documents can be reused.
+If `docs` is missing, Feature Builder first asks the Engineer to create only that directory.
+This preparation does not authorize application changes before design approval.
+When invoking Product Manager or Architect standalone in a CLI host that cannot create parent
+directories through its file tools, create `docs` first or use Feature Builder.
+
+The coordinator requests pre-implementation design review for security-sensitive work, migrations,
+breaking changes, concurrency, or substantial architectural impact. An implementation review
+checks the changed and affected scope against the acceptance criteria.
+
+With **Feature Builder** selected:
+
+```text
+Add a blog-post API with CRUD operations, author authorization, pagination,
+and tests. Follow the existing framework and database conventions.
 ```
 
----
+### Quick: small, explicitly requested changes
 
-## 🗂️ Project Structure
+Quick keeps the plan and acceptance criteria in chat, then delegates implementation and relevant
+checks to the Engineer. No PRD or specification is created unless requested. Additional review
+runs when requested or unexpected risk emerges.
 
-```
-.github/
-└── agents/
-    ├── feature-builder.agent.md      # Main orchestrator
-    ├── product-manager.chatmode.md   # PRD creation
-    ├── architect.chatmode.md         # Technical design
-    ├── engineer.chatmode.md          # Implementation
-    ├── implementation-reviewer.chatmode.md
-    ├── problem-solver.chatmode.md
-    └── tech-spec-reviewer.chatmode.md
+```text
+Quick: fix the settings label that says "Notificaitons". Keep the change
+limited to that label and its existing test.
 ```
 
----
+Quick is not a shortcut for risky work. If the request involves authentication, authorization,
+sensitive data, migrations, breaking interfaces, or substantial cross-cutting changes, Feature
+Builder asks to switch to Standard.
 
-## 🛠️ Customization
+### Planning and reviews without implementation
 
-### Modifying Agent Behavior
+```text
+Plan only: add a dark-mode toggle that remembers the preference and respects
+the system default. Explain the approach in chat; do not change files.
+```
 
-Each agent is defined in a Markdown file with YAML frontmatter. You can customize:
+Plan-only and review-only requests do not authorize implementation or automatic document
+creation. Explicitly ask to save a document when you want one.
 
-- **`name`**: Display name in VS Code
-- **`description`**: Agent description
-- **`tools`**: Available tools/capabilities
-- **`model`**: Preferred AI model
+For a diagnosis, select **Problem Solver**:
 
-### Example: Customizing the Product Manager
+```text
+Investigate why cart items survive logout. Identify the cause and propose
+a regression test, but do not implement a fix.
+```
+
+For a standalone design or implementation review, select the corresponding reviewer and supply
+the relevant specification, acceptance criteria, or file references.
+
+### Completion and blockers
+
+Delegates return compact handoffs: outcome, file paths, check results, findings, and blockers.
+Checks are reported as **Passed**, **Failed**, or **Not run** with reasons.
+
+Review findings go back to the Engineer for implementation, with Problem Solver used only when
+diagnosis is needed. Each design or implementation gate allows at most **two repair-and-recheck
+cycles** after the initial review. Unresolved requirements, unavailable capabilities, or repeated
+failures stop the workflow rather than producing a false success.
+
+## Agents and models
+
+All agents are defined in `.github\agents` and can be selected individually. The root `plugin.json`
+points directly at this directory: there are no generated copies or separate CLI prompts.
+
+| Agent | File | Responsibility | Pinned model |
+|-------|------|----------------|--------------|
+| Feature Builder | `feature-builder.agent.md` | Select workflow, delegate, enforce stopping rules | GPT-5.4 |
+| Product Manager | `product-manager.agent.md` | PRD, user stories, testable acceptance criteria | Claude Opus 4.8 |
+| Architect | `architect.agent.md` | Proportional technical design and implementation steps | GPT-5.4 |
+| Software Engineer | `engineer.agent.md` | Implementation, regression tests, executable checks | GPT-5 mini |
+| Implementation Reviewer | `implementation-reviewer.agent.md` | Read-only implementation audit | GPT-5.4 |
+| Problem Solver | `problem-solver.agent.md` | Read-only diagnosis and proposed fixes | GPT-5.3-Codex |
+| Tech Spec Reviewer | `tech-spec-reviewer.agent.md` | Read-only design critique before significant changes | GPT-5.4 |
+
+### Customize a model
+
+Keep model selection explicit in each file's YAML frontmatter:
 
 ```yaml
----
-name: Product Manager
-description: 'Your custom description'
-tools: ['search', 'edit', 'web/fetch']
-model: Claude Opus 4.5 (copilot)
----
-
-Your custom instructions here...
+model: GPT-5.4 (copilot)
 ```
 
-### Adding New Agents
+Use the qualified name recognized by your VS Code model picker. Check
+[Copilot's supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
+and your organization's policies. Model availability and usage allowances vary; these pins are
+not a guarantee of access. If a model is unavailable, choose an available replacement explicitly
+instead of relying on a silent fallback.
 
-1. Create a new `.chatmode.md` or `.agent.md` file in `.github/agents/`
-2. Add YAML frontmatter with required fields
-3. Write detailed instructions in the body
-4. Reference it from Feature Builder if needed
+There is no automatic model-routing tier or additional settings file. You can also edit an
+agent's instructions, but preserve the distinction between planning, implementation, and review.
 
----
+## Compatibility
 
-## 🤝 Contributing
+The agent files follow the [Copilot custom-agent format](https://code.visualstudio.com/docs/agent-customization/custom-agents).
+They use `read`, `search`, `edit`, `execute`, and `agent` tool sets according to each role.
+Reviewers and Problem Solver have only `read` and `search`; only the Engineer has terminal
+execution. Product Manager and Architect can edit documents, but are instructed not to edit
+application code. These instructions are not a filesystem sandbox.
 
-Contributions are welcome! Here's how you can help:
+The plugin uses the supported **Copilot-format manifest**, without an Agent Plugins `$schema`,
+because its configurable `agents` path lets plugin and manual installations share the canonical
+files. It bundles no hooks, executable extensions, skills, MCP servers, or background services.
+Only the Engineer can execute tools during a user-requested workflow.
 
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-agent`)
-3. **Commit** your changes (`git commit -m 'Add amazing agent'`)
-4. **Push** to the branch (`git push origin feature/amazing-agent`)
-5. **Open** a Pull Request
+CLI smoke tests exercise the actual plugin and pinned models in an isolated configuration and
+disposable project. The CLI resolves the qualified model names to its model IDs; the prompts
+do not silently substitute different models.
 
-### Ideas for Contributions
+**This prerelease is not a claim of VS Code/CLI parity.** VS Code plugin UI, model selection,
+and delegated tool restrictions still require interactive acceptance. The full risk/repair
+checklist is not exhaustively exercised by a smoke test. See the release notes for recorded
+coverage and remaining limitations. No support for other AI tools or older host versions is claimed.
 
-- 🧪 **QA Engineer Agent** - Automated test generation
-- 🔒 **Security Reviewer Agent** - Security audit capabilities
-- 📈 **Performance Analyst Agent** - Performance optimization
-- 📖 **Documentation Writer Agent** - API docs generation
+## Contributing and releases
 
----
+Agent usage has no Node.js dependency. Maintainers use Node.js 22+, npm, and PowerShell 7+
+for definition and plugin checks, regression tests, and release packaging:
 
-<p align="center">
-  Made with ❤️ for developers who want superpowers
-</p>
+```powershell
+npm ci
+npm run check
+npm test
+npm run package:release
+```
 
-<p align="center">
-  <a href="https://github.com/kasuken/copilot-devpersona/stargazers">⭐ Star this repo</a> •
-  <a href="https://github.com/kasuken/copilot-devpersona/issues">🐛 Report Bug</a> •
-  <a href="https://github.com/kasuken/copilot-devpersona/issues">💡 Request Feature</a>
-</p>
+See [contribution and release instructions](CONTRIBUTING.md) and the
+[behavioral acceptance checklist](docs/acceptance-checklist.md). Structural checks do not prove
+that an LLM follows a workflow. Unverified behavior is a stable-release blocker; prereleases
+must disclose outstanding acceptance checks.
+
+## Inspiration and license
+
+[GEM Team](https://github.com/mubaidr/gem-team) inspired the proportional workflow, compact
+handoff, and evidence-based completion ideas. DevPersona keeps its own prompts and seven-role
+approach, without a scheduling engine, persistent orchestration state, or learning system.
+
+DevPersona is available under the [MIT License](LICENSE).
